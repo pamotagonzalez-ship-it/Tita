@@ -5,8 +5,8 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win",
-    "dist:win:portable": "electron-builder --win portable",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:win:portable": "electron-builder --win portable --publish never",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:build:debug": "cap sync android && cd android && ./gradlew assembleDebug",
@@ -27,6 +27,7 @@
   "build": {
     "appId": "com.titanature.gestionstock",
     "productName": "TITANATURE Gestion de stock",
+    "publish": null,
     "files": [
       "electron/**/*",
       "web/**/*"
