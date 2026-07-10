@@ -46,7 +46,37 @@ permettent de garder une copie externe des données.
 
 ---
 
-## 1. Lancer l'app web (test rapide, tout OS)
+## Obtenir le .exe et l'.apk sans rien installer (recommandé)
+
+Le dépôt contient un workflow GitHub Actions (`.github/workflows/build.yml`)
+qui compile automatiquement les deux applications sur les serveurs de
+GitHub (qui ont un accès internet complet, contrairement à cet
+environnement de développement).
+
+1. Sur GitHub, ouvrir l'onglet **Actions** du dépôt.
+2. Cliquer sur le workflow **« Build TITANATURE (Windows + Android) »**.
+3. Cliquer sur **« Run workflow »** (bouton à droite), choisir la branche
+   `claude/apk-windows-user-admin-9gjiin` (ou `main` une fois la branche
+   fusionnée), puis **Run workflow**.
+4. Attendre la fin (≈ 5-10 minutes). Deux jobs tournent en parallèle :
+   *build-windows* et *build-android*.
+5. Une fois le run terminé (coche verte), l'ouvrir : en bas de la page se
+   trouvent les fichiers téléchargeables, sous **Artifacts** :
+   - **TITANATURE-Windows** → contient l'installeur `.exe` et une version
+     portable.
+   - **TITANATURE-Android** → contient le fichier `.apk` à installer sur le
+     téléphone (autoriser « Installer des applications inconnues » lors de
+     la première installation).
+
+Le workflow se relance aussi automatiquement à chaque nouveau commit sur la
+branche. L'APK produit ainsi est un APK de test (« debug »), parfaitement
+installable et fonctionnel pour un usage interne ; pour publier sur le
+Play Store, il faudrait en plus signer l'app avec une clé de production
+(étape non nécessaire pour un usage privé/entreprise).
+
+## Construire soi-même (alternative, si vous avez déjà les outils)
+
+### 1. Lancer l'app web (test rapide, tout OS)
 
 ```bash
 cd web
@@ -54,7 +84,7 @@ python3 -m http.server 8080
 # puis ouvrir http://localhost:8080 dans un navigateur
 ```
 
-## 2. Construire l'application Windows (.exe)
+### 2. Construire l'application Windows (.exe)
 
 > Nécessite Node.js 18+ et un accès internet (Electron télécharge son
 > binaire depuis GitHub lors du premier `npm install`).
@@ -71,7 +101,7 @@ Le résultat (installeur NSIS + version portable) est généré dans
 npm start
 ```
 
-## 3. Construire l'application Android (.apk)
+### 3. Construire l'application Android (.apk)
 
 > Nécessite [Android Studio](https://developer.android.com/studio) (ou le
 > SDK en ligne de commande) avec le SDK Android installé, et un accès
