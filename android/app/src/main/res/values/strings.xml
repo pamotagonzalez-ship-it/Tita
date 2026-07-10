@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TITANATURE Gestion de stock</string>
+    <string name="title_activity_main">TITANATURE Gestion de stock</string>
+    <string name="package_name">com.titanature.gestionstock</string>
+    <string name="custom_url_scheme">com.titanature.gestionstock</string>
+</resources>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TITANATURE — Gestion de stock</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ÉCRAN DE CONNEXION -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 34 34"><rect x="2" y="4" width="3" height="26" fill="#1B1F24"/><rect x="7" y="4" width="1.5" height="26" fill="#1B1F24"/><rect x="10" y="4" width="4" height="26" fill="#1B1F24"/><rect x="16" y="4" width="1.5" height="26" fill="#1B1F24"/><rect x="19" y="4" width="2.5" height="26" fill="#1B1F24"/><rect x="24" y="4" width="1.5" height="26" fill="#1B1F24"/><rect x="27" y="4" width="4" height="26" fill="#1B1F24"/></svg>
+      <div style="text-align:left;">
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;margin:0;">TITANATURE</h1>
+        <span style="display:block;font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;">GESTION DE STOCK</span>
+      </div>
+    </div>
+    <h2>Connexion</h2>
+    <div class="field">
+      <label for="loginUsername">Identifiant</label>
+      <input id="loginUsername" type="text" autocomplete="username" autocapitalize="off">
+    </div>
+    <div class="field">
+      <label for="loginPassword">Mot de passe</label>
+      <input id="loginPassword" type="password" autocomplete="current-password">
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button class="btn primary" id="btnLogin" style="width:100%;">Se connecter</button>
+    <div class="login-hint">Compte administrateur par défaut : <b>admin</b> / <b>admin123</b><br>(à changer dès la première connexion)</div>
+  </div>
+</div>
+
+<!-- MODALE : changement de mot de passe obligatoire -->
+<div class="modal-overlay" id="pwdModal">
+  <div class="modal-box">
+    <h3 id="pwdModalTitle">Nouveau mot de passe requis</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:-8px;" id="pwdModalHint">Pour la sécurité du compte, choisissez un nouveau mot de passe avant de continuer.</p>
+    <div class="field"><label>Nouveau mot de passe</label><input id="pwdNew" type="password"></div>
+    <div class="field"><label>Confirmer le nouveau mot de passe</label><input id="pwdNew2" type="password"></div>
+    <div class="login-error" id="pwdModalError"></div>
+    <div class="scan-actions">
+      <button class="btn primary" id="btnPwdSave">Enregistrer</button>
+      <button class="btn ghost hidden" id="btnPwdCancel">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLICATION -->
+<div class="app hidden" id="appRoot">
+  <div class="header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 34 34"><rect x="2" y="4" width="3" height="26" fill="#1B1F24"/><rect x="7" y="4" width="1.5" height="26" fill="#1B1F24"/><rect x="10" y="4" width="4" height="26" fill="#1B1F24"/><rect x="16" y="4" width="1.5" height="26" fill="#1B1F24"/><rect x="19" y="4" width="2.5" height="26" fill="#1B1F24"/><rect x="24" y="4" width="1.5" height="26" fill="#1B1F24"/><rect x="27" y="4" width="4" height="26" fill="#1B1F24"/></svg>
+      <div>
+        <h1>TITANATURE</h1>
+        <span>GESTION DE STOCK</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="tabs" id="tabsBar">
+        <button class="tab-btn active" data-view="scanner">Scanner</button>
+        <button class="tab-btn" data-view="facturation">Facturation</button>
+        <button class="tab-btn" data-view="inventaire">Inventaire</button>
+        <button class="tab-btn admin-only hidden" data-view="comptes">Comptes</button>
+      </div>
+      <div class="user-chip">
+        <span id="userChipName">—</span>
+        <span class="role-badge" id="userChipRole">user</span>
+      </div>
+      <button class="btn ghost small" id="btnChangePwd">Mot de passe</button>
+      <button class="btn ghost small" id="btnLogout">Déconnexion</button>
+    </div>
+  </div>
+  <div class="barcode-rule"></div>
+
+  <!-- SCANNER VIEW -->
+  <div class="view active" id="view-scanner">
+    <div class="scan-box">
+      <label for="scanInput">Scanner ou saisir un code-barres</label>
+      <input id="scanInput" type="text" inputmode="numeric" placeholder="••• ••••• •••••" autocomplete="off">
+      <div class="scan-hint">Utilisable avec une douchette USB/Bluetooth (elle tape le code puis valide) ou à la main + Entrée.</div>
+      <div class="scan-actions">
+        <button class="btn primary" id="btnCameraScan">📷 Scanner avec la caméra</button>
+        <button class="btn amber admin-only hidden" id="btnNewNoBarcode">+ Article sans code-barres</button>
+        <button class="btn ghost" id="btnClearScan">Effacer</button>
+      </div>
+    </div>
+
+    <div id="resultZone"></div>
+  </div>
+
+  <div class="camera-modal" id="cameraPanel">
+    <div class="camera-prime" id="cameraPrime">
+      <div class="camera-prime-icon">📷</div>
+      <p class="camera-prime-text">TITANATURE souhaite utiliser la caméra de ton appareil pour scanner les codes-barres. Ton téléphone va ensuite te demander de confirmer l'autorisation.</p>
+      <div class="scan-actions">
+        <button class="btn primary" id="btnAllowCamera">Autoriser la caméra</button>
+        <button class="btn ghost" id="btnCancelCamera" style="background:#fff;">Annuler</button>
+      </div>
+    </div>
+    <div id="cameraLive" style="display:none;flex-direction:column;align-items:center;gap:14px;">
+      <div class="camera-frame">
+        <video id="cameraVideo" playsinline muted autoplay></video>
+        <div id="quaggaTarget" style="display:none;position:relative;"></div>
+        <div class="camera-guide"></div>
+      </div>
+      <div class="camera-status" id="cameraStatus">Ouverture de la caméra...</div>
+      <button class="btn ghost" id="btnCloseCamera" style="background:#fff;">Fermer la caméra</button>
+    </div>
+  </div>
+
+  <!-- FACTURATION VIEW -->
+  <div class="view" id="view-facturation">
+    <div class="scan-box">
+      <label for="invoiceInput">Scanner ou saisir un article pour la vente</label>
+      <input id="invoiceInput" type="text" inputmode="numeric" placeholder="••• ••••• •••••" autocomplete="off">
+      <div class="scan-hint">Chaque scan ajoute 1 unité au panier. Le stock n'est mis à jour qu'après validation de la vente.</div>
+      <div class="scan-actions">
+        <button class="btn primary" id="btnInvoiceCamera">📷 Scanner avec la caméra</button>
+        <button class="btn ghost" id="btnClearCart">Vider le panier</button>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <h2 class="result-name" style="margin-bottom:12px;">Panier de vente</h2>
+      <div id="cartTableZone"></div>
+      <div class="stat-line" style="justify-content:space-between;">
+        <div class="price-tag" id="cartTotal">0</div>
+        <button class="btn primary" id="btnValidateSale">Valider la vente</button>
+      </div>
+    </div>
+
+    <div class="stats-row" id="salesTodayStats" style="grid-template-columns:repeat(2,1fr);"></div>
+    <div id="todaySalesZone"></div>
+  </div>
+
+  <!-- INVENTAIRE VIEW -->
+  <div class="view" id="view-inventaire">
+    <div class="readonly-note admin-hide-only hidden" id="inventoryReadonlyNote">Mode consultation — seul un administrateur peut modifier, supprimer, importer ou exporter les articles.</div>
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="backup-panel admin-only hidden" id="backupPanel">
+      <label class="backup-toggle">
+        <input type="checkbox" id="autoBackupToggle">
+        <span>Sauvegarde Excel automatique — 6×/jour (toutes les 4h)</span>
+      </label>
+      <button class="btn ghost small" id="btnChooseFolder">Choisir un dossier de sauvegarde (PC · Chrome/Edge)</button>
+      <div class="backup-status" id="backupStatus">Aucune sauvegarde automatique effectuée pour l'instant.</div>
+    </div>
+
+    <div class="filters">
+      <input id="searchInput" type="text" placeholder="Rechercher par nom ou code-barres...">
+      <select id="catFilter"></select>
+      <select id="statusFilter">
+        <option value="all">Tous les statuts</option>
+        <option value="low">Stock bas</option>
+        <option value="soon">Péremption proche</option>
+        <option value="expired">Périmé</option>
+      </select>
+      <button class="btn ghost" id="btnRefresh">↻ Actualiser</button>
+      <button class="btn primary admin-only hidden" id="btnExportExcel">⬇ Exporter Excel</button>
+      <button class="btn ghost admin-only hidden" id="btnImportTemplate">Modèle d'import</button>
+      <button class="btn amber admin-only hidden" id="btnImportExcel">⬆ Importer Excel</button>
+      <input type="file" id="importFileInput" accept=".xlsx,.xls" style="display:none;">
+    </div>
+    <div id="tableZone"></div>
+  </div>
+
+  <!-- COMPTES VIEW (admin uniquement) -->
+  <div class="view" id="view-comptes">
+    <div class="result-card">
+      <h2 class="result-name" style="margin-bottom:14px;">Créer un compte</h2>
+      <div class="form-grid">
+        <div class="field"><label>Identifiant</label><input id="nu_username" autocomplete="off"></div>
+        <div class="field"><label>Nom affiché</label><input id="nu_display" autocomplete="off"></div>
+        <div class="field"><label>Mot de passe</label><input id="nu_password" type="password" autocomplete="new-password"></div>
+        <div class="field">
+          <label>Rôle</label>
+          <select id="nu_role">
+            <option value="user">Utilisateur (Scanner + Facturation + Inventaire lecture seule)</option>
+            <option value="admin">Administrateur (accès complet)</option>
+          </select>
+        </div>
+      </div>
+      <div class="scan-actions" style="justify-content:flex-start;margin-top:16px;">
+        <button class="btn primary" id="btnCreateUser">Créer le compte</button>
+      </div>
+    </div>
+    <div id="usersTableZone"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printLabel"></div>
+
+<script src="js/vendor/jsbarcode.min.js"></script>
+<script src="js/vendor/xlsx.full.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui-auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "name": "titanature-gestion-stock",
+  "version": "1.0.0",
+  "description": "TITANATURE — Gestion de stock (scanner, facturation, inventaire) avec espaces Administrateur et Utilisateur.",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win",
+    "dist:win:portable": "electron-builder --win portable",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:build:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "android:build:release": "cap sync android && cd android && ./gradlew assembleRelease",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pamotagonzalez-ship-it/Tita.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pamotagonzalez-ship-it/Tita/issues"
+  },
+  "homepage": "https://github.com/pamotagonzalez-ship-it/Tita#readme",
+  "build": {
+    "appId": "com.titanature.gestionstock",
+    "productName": "TITANATURE Gestion de stock",
+    "files": [
+      "electron/**/*",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TITANATURE Gestion de stock"
+    }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3",
+    "playwright": "^1.61.1",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.3"
+  }
+}
